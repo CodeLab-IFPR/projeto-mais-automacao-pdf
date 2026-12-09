@@ -33,8 +33,8 @@
           "value": "\"1.0\""
         },
         {
-          "name": "earth.promotions.coachcard.numTimesSeen",
-          "value": "\"1\""
+          "name": "earth.promotions.hasDismissedWeatherExplorePromotionDialog",
+          "value": "\"true\""
         },
         {
           "name": "earth.FlyEndViewAnimation",
@@ -45,8 +45,8 @@
           "value": "\"CONFIG_ID_UNSET\""
         },
         {
-          "name": "earth.inlinePromotions.hasOpenedFeatureFromPromoView",
-          "value": "\"true\""
+          "name": "earth.promotions.earthMatePromoCard2026Q2.numTimesSeen",
+          "value": "\"1\""
         },
         {
           "name": "earth.SignInWithAccount",
@@ -70,11 +70,7 @@
         },
         {
           "name": "earth.promotions.earthLogo.numTimesSeen",
-          "value": "\"2\""
-        },
-        {
-          "name": "earth.promotions.coachcard.isDismissed",
-          "value": "\"true\""
+          "value": "\"1\""
         },
         {
           "name": "earth.UseAlternateUiLayout",
@@ -109,12 +105,12 @@
           "value": "\"IMAGERY_SATELLITE\""
         },
         {
-          "name": "earth.promotions.hasDismissedInfraLayersExplorePromotionDialog",
-          "value": "\"true\""
-        },
-        {
           "name": "earth.AreaMeasurementUnit",
           "value": "\"auto_unit\""
+        },
+        {
+          "name": "earth.promotions.earthMatePromoCard2026Q2.isDismissed",
+          "value": "\"true\""
         },
         {
           "name": "earth.LayerState",
