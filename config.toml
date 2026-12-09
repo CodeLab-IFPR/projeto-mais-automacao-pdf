@@ -1,0 +1,8 @@
+earth_urls = [
+  "https://earth.google.com/web/@-5.55461458,29.84763921,902.50301283a,717.90273079d,35y,23.21845505h,59.98651434t,360r/data=ChUaDwoLL2cvMXYzZ3N6bHkYAUICCAFCAggASg0I____________ARAA",
+  "https://earth.google.com/web/@-23.43654788,-51.90245848,556.02905403a,1083.78955242d,35y,1.23971901h,62.50289108t,0r/data=CgRCAggBOgMKATBCAggA",
+  "https://earth.google.com/web/@-23.42788701,-51.92721436,530.73771592a,3121.50642227d,35y,1.24603525h,0t,0r/data=CgRCAggBOgMKATBCAggA"
+]
+
+# 1 = hourly, 24 = daily, 168 = weekly
+every_hours = 72

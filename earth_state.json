@@ -1,0 +1,130 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "https://earth.google.com",
+      "localStorage": [
+        {
+          "name": "earth.NavigationControlsEnabled",
+          "value": "\"false\""
+        },
+        {
+          "name": "earth.DistanceMeasurementUnit",
+          "value": "\"auto_unit\""
+        },
+        {
+          "name": "earth.AutoSaveEnabled",
+          "value": "\"true\""
+        },
+        {
+          "name": "earth.DocumentListDensity",
+          "value": "\"default\""
+        },
+        {
+          "name": "earth.ScreenCenteredDrawingToolsEnabled",
+          "value": "\"false\""
+        },
+        {
+          "name": "earth.homescreen.ActiveProjectsList",
+          "value": "\"1\""
+        },
+        {
+          "name": "earth.FlySpeed",
+          "value": "\"1.0\""
+        },
+        {
+          "name": "earth.promotions.coachcard.numTimesSeen",
+          "value": "\"1\""
+        },
+        {
+          "name": "earth.FlyEndViewAnimation",
+          "value": "\"static\""
+        },
+        {
+          "name": "earth.debug.configId",
+          "value": "\"CONFIG_ID_UNSET\""
+        },
+        {
+          "name": "earth.inlinePromotions.hasOpenedFeatureFromPromoView",
+          "value": "\"true\""
+        },
+        {
+          "name": "earth.SignInWithAccount",
+          "value": "\"false\""
+        },
+        {
+          "name": "earth.AnimationEnabled",
+          "value": "\"true\""
+        },
+        {
+          "name": "earth.TerrainExaggeration",
+          "value": "\"1.0\""
+        },
+        {
+          "name": "earth.promotions.earthLogo.isDismissed",
+          "value": "\"true\""
+        },
+        {
+          "name": "earth.Quality",
+          "value": "\"2\""
+        },
+        {
+          "name": "earth.promotions.earthLogo.numTimesSeen",
+          "value": "\"2\""
+        },
+        {
+          "name": "earth.promotions.coachcard.isDismissed",
+          "value": "\"true\""
+        },
+        {
+          "name": "earth.UseAlternateUiLayout",
+          "value": "\"false\""
+        },
+        {
+          "name": "earth.debug.hatsTestingMode",
+          "value": "\"debug_hats_testing_mode_disabled\""
+        },
+        {
+          "name": "earth.apptheme.DarkMode",
+          "value": "\"system\""
+        },
+        {
+          "name": "earth.SlopeMeasurementUnit",
+          "value": "\"degrees_slope\""
+        },
+        {
+          "name": "earth.LatLngFormatting",
+          "value": "\"dms\""
+        },
+        {
+          "name": "earth.apptheme.HighContrast",
+          "value": "\"false\""
+        },
+        {
+          "name": "earth.UnitsOfMeasurement",
+          "value": "\"metric\""
+        },
+        {
+          "name": "earth.BasemapStateV2",
+          "value": "\"IMAGERY_SATELLITE\""
+        },
+        {
+          "name": "earth.promotions.hasDismissedInfraLayersExplorePromotionDialog",
+          "value": "\"true\""
+        },
+        {
+          "name": "earth.AreaMeasurementUnit",
+          "value": "\"auto_unit\""
+        },
+        {
+          "name": "earth.LayerState",
+          "value": "\"{\\\"layer_style_category\\\":[[],[],[],[17,18,19,34,35,36,37,38,39,40,785,1059,5,6,61441]],\\\"layer_visibility\\\":{\\\"phototile\\\":false},\\\"style_index\\\":1}\""
+        },
+        {
+          "name": "earth.AllShortcutsUseModifierKeys",
+          "value": "\"false\""
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+# ambiente virtual e cache do Python
+.venv/
+__pycache__/
+*.pyc
+
+# saída dos testes locais (as capturas de verdade vão pra snapshots/, que é versionada)
+teste/
+
+# editor / sistema
+.idea/
+.vscode/
+.DS_Store

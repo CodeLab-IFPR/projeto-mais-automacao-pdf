@@ -1,0 +1,75 @@
+name: Google Earth snapshot
+
+# URLs and interval live in config.toml. Edit it on GitHub and commit.
+
+on:
+  schedule:
+    - cron: "0 * * * *"     
+  push:
+    paths:
+      - config.toml         
+  workflow_dispatch:       
+
+permissions:
+  contents: write           
+
+concurrency:
+  group: earth-snapshot     
+  cancel-in-progress: false
+
+env:
+  EARTH_OUTPUT_DIR: snapshots
+  EARTH_LOAD_WAIT: "120"     
+  EARTH_FORCE: ${{ github.event_name != 'schedule' && '1' || '0' }}
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30       
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check if a snapshot is due
+        id: due
+        run: echo "due=$(python earth_snapshot.py --check)" >> "$GITHUB_OUTPUT"
+
+      - name: Install Playwright and Chromium
+        if: steps.due.outputs.due == 'true'
+        run: |
+          pip install playwright
+          playwright install --with-deps chromium
+
+      - name: Capture Google Earth
+        if: steps.due.outputs.due == 'true'
+        run: python earth_snapshot.py
+
+      - name: List new PDFs
+        id: pdfs
+        if: ${{ !cancelled() && steps.due.outputs.due == 'true' }}
+        run: |
+          {
+            echo "list<<EOF"
+            git ls-files --others --exclude-standard snapshots/
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Upload PDFs as a download
+        if: ${{ !cancelled() && steps.due.outputs.due == 'true' && steps.pdfs.outputs.list != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: earth-snapshot-${{ github.run_number }}
+          path: ${{ steps.pdfs.outputs.list }}
+
+      - name: Commit PDFs to the repo
+        if: ${{ !cancelled() && steps.due.outputs.due == 'true' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add snapshots/
+          git commit -m "Earth snapshot $(date -u +%Y-%m-%d)" || { echo "Nothing to commit"; exit 0; }
+          git pull --rebase
+          git push
