@@ -56,7 +56,11 @@ OUTPUT_DIR = Path(os.environ.get("EARTH_OUTPUT_DIR", Path.home() / "earth_snapsh
 TIMEZONE = "America/Sao_Paulo"
 VIEWPORT = {"width": 1920, "height": 1080}
 
-LOAD_WAIT_SECONDS = int(os.environ.get("EARTH_LOAD_WAIT", "120"))  # tempo de espera pra imagem 3d carregar, aumentar se borrado
+LOAD_WAIT_SECONDS = int(os.environ.get("EARTH_LOAD_WAIT", "120"))  # teto da espera pela imagem 3d; aumentar se borrado
+QUIET_SECONDS = 8  # sem baixar imagem por esse tempo = carregou
+SETTLE_MS = 3000   # depois de carregar, tempo pro navegador desenhar os últimos pedaços
+# pedaços da imagem 3d (kh.google.com) e rótulos/ícones do mapa (maps/vt)
+TILE_RE = re.compile(r"kh\.google\.com/rt/earth/|google\.com/maps/vt/")
 HEADLESS = True          
 CROP_TOP_PX = 0     
 FORCE = os.environ.get("EARTH_FORCE") == "1"
@@ -168,13 +172,47 @@ def dismiss_popups(page) -> None:
     print(f"  popup: closed {first} + {second}; buttons on screen: {names}")
 
 
-def wait_until_loaded(page, url: str) -> bool:
-    # às vezes o Google redireciona (?authuser=0) e a câmera vai pro globo
-    # inteiro (@0,0). confere a cada segundo pra não esperar à toa
-    for _ in range(LOAD_WAIT_SECONDS):
+class TileTracker:
+    # acompanha as requisições de imagem pra saber quando o Earth parou de baixar.
+    # medido localmente: o tráfego para em ~20 s, e a imagem de 20 s é igual à de 120 s
+    def __init__(self, page):
+        self.pending = 0
+        self.total = 0
+        self.last_activity = time.monotonic()
+        page.on("request", self._started)
+        page.on("requestfinished", self._ended)
+        page.on("requestfailed", self._ended)
+
+    def _started(self, request) -> None:
+        if TILE_RE.search(request.url):
+            self.pending += 1
+            self.total += 1
+            self.last_activity = time.monotonic()
+
+    def _ended(self, request) -> None:
+        if TILE_RE.search(request.url):
+            self.pending = max(0, self.pending - 1)
+            self.last_activity = time.monotonic()
+
+    def quiet_for(self) -> float:
+        return 0.0 if self.pending else time.monotonic() - self.last_activity
+
+
+def wait_until_loaded(page, url: str, tiles: TileTracker) -> bool:
+    for second in range(1, LOAD_WAIT_SECONDS + 1):
         page.wait_for_timeout(1000)
+        # às vezes o Google redireciona (?authuser=0) e a câmera vai pro globo
+        # inteiro (@0,0); desiste cedo pra tentar de novo
         if camera_coords(page.url) == (0.0, 0.0):
             return False
+        # tiles.total exige que algo tenha sido baixado: logo após o goto a
+        # rede também está "quieta"
+        if tiles.total and tiles.quiet_for() >= QUIET_SECONDS:
+            print(f"  loaded in {second}s ({tiles.total} tile requests)")
+            page.wait_for_timeout(SETTLE_MS)
+            break
+    else:
+        print(f"  still loading after {LOAD_WAIT_SECONDS}s ({tiles.total} tile requests), capturing anyway")
     return at_target(page, url)
 
 
@@ -192,6 +230,7 @@ def capture_screenshot(browser, url: str) -> bytes:
         )
         try:
             page = context.new_page()
+            tiles = TileTracker(page)  # antes do goto, pra não perder as primeiras requisições
             try:
                 page.goto(url, wait_until="domcontentloaded", timeout=120_000)
             except PlaywrightTimeoutError:
@@ -200,7 +239,7 @@ def capture_screenshot(browser, url: str) -> bytes:
                 continue
             enable_accessibility(page)
 
-            if wait_until_loaded(page, url):
+            if wait_until_loaded(page, url, tiles):
                 dismiss_popups(page)
                 # confere de novo: um clique errado no mapa moveria a câmera
                 if at_target(page, url):

@@ -19,7 +19,7 @@ concurrency:
 
 env:
   EARTH_OUTPUT_DIR: snapshots
-  EARTH_LOAD_WAIT: "120"     
+  EARTH_LOAD_WAIT: "120"    
   EARTH_FORCE: ${{ github.event_name != 'schedule' && '1' || '0' }}
 
 jobs:
