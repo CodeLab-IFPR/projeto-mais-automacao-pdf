@@ -110,7 +110,7 @@ def is_due(now: datetime, folder: Path) -> bool:
 
 
 # botões que fecham popups/dicas do Earth (pt-BR e en)
-DISMISS_RE = re.compile(r"^(Fechar|Dispensar|Close|Dismiss)$")
+DISMISS_RE = re.compile(r"^\s*(Fechar|Dispensar|Close|Dismiss)\s*$")
 MAX_POPUPS = 8  # trava de segurança caso um popup não feche
 LATE_POPUP_WAIT_MS = 5000  # espera antes da segunda passada
 
@@ -134,7 +134,10 @@ def dismiss_pass(page) -> int:
     for _ in range(MAX_POPUPS):
         # sem count() antes: o botão pode sumir entre a contagem e a leitura
         # (animação de fechar), e aí o bounding_box ficava 30 s esperando
-        button = page.get_by_role("button", name=DISMISS_RE).first
+        # seletor CSS + texto, e não get_by_role: o get_by_role ignora nós que
+        # ele acha "ocultos" e compara o nome acessível, e com isso não via o
+        # Dispensar do popup do Gemini (que aparece nos runners dos EUA)
+        button = page.locator("flt-semantics[role=button]").filter(has_text=DISMISS_RE).first
         try:
             box = button.bounding_box(timeout=3000)
             name = button.inner_text(timeout=1000).strip()
