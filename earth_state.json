@@ -25,6 +25,14 @@
           "value": "\"1.0\""
         },
         {
+          "name": "earth.promotions.coachcard.numTimesSeen",
+          "value": "\"1\""
+        },
+        {
+          "name": "earth.inlinePromotions.hasOpenedFeatureFromPromoView",
+          "value": "\"true\""
+        },
+        {
           "name": "earth.SignInWithAccount",
           "value": "\"false\""
         },
@@ -34,7 +42,15 @@
         },
         {
           "name": "earth.promotions.earthLogo.numTimesSeen",
-          "value": "\"1\""
+          "value": "\"2\""
+        },
+        {
+          "name": "earth.promotions.hasDismissedInfraLayersExplorePromotionDialog",
+          "value": "\"true\""
+        },
+        {
+          "name": "earth.promotions.coachcard.isDismissed",
+          "value": "\"true\""
         },
         {
           "name": "earth.debug.hatsTestingMode",
@@ -69,20 +85,16 @@
           "value": "\"true\""
         },
         {
-          "name": "earth.LayerState",
-          "value": "\"{\\\"layer_style_category\\\":[[],[],[],[17,18,19,34,35,36,37,38,39,40,785,1059,5,6,61441]],\\\"layer_visibility\\\":{\\\"phototile\\\":false},\\\"style_index\\\":1}\""
-        },
-        {
           "name": "earth.AllShortcutsUseModifierKeys",
           "value": "\"false\""
         },
         {
-          "name": "earth.promotions.hasDismissedWeatherExplorePromotionDialog",
-          "value": "\"true\""
+          "name": "earth.TemperatureMeasurementUnit",
+          "value": "\"auto_unit\""
         },
         {
-          "name": "earth.weathermode.HasSeenWeatherMode",
-          "value": "\"true\""
+          "name": "earth.myplaces.documents.count",
+          "value": "\"0\""
         },
         {
           "name": "earth.homescreen.ActiveProjectsList",
@@ -123,10 +135,6 @@
         {
           "name": "earth.LatLngFormatting",
           "value": "\"dms\""
-        },
-        {
-          "name": "earth.BasemapStateV2",
-          "value": "\"IMAGERY_SATELLITE\""
         },
         {
           "name": "earth.AreaMeasurementUnit",
