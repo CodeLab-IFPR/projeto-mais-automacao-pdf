@@ -117,6 +117,7 @@ def is_due(now: datetime, folder: Path) -> bool:
 DISMISS_RE = re.compile(r"^\s*(Fechar|Dispensar|Close|Dismiss)\s*$")
 MAX_POPUPS = 8  # trava de segurança caso um popup não feche
 LATE_POPUP_WAIT_MS = 5000  # espera antes da segunda passada
+SEMANTIC_BUTTONS = "flt-semantics[role=button]"  # botões do Flutter com a acessibilidade ligada
 
 
 def enable_accessibility(page) -> None:
@@ -130,31 +131,57 @@ def enable_accessibility(page) -> None:
         print("  accessibility toggle not found; popups may stay open", file=sys.stderr)
 
 
-def dismiss_pass(page) -> int:
-    from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+def find_dismiss_button(page):
+    # compara o texto visível no Python, igual à lista do log. get_by_role e
+    # filter(has_text=...) não achavam o Dispensar do popup do Gemini (EUA),
+    # mesmo ele aparecendo na lista
+    for handle in page.query_selector_all(SEMANTIC_BUTTONS):
+        try:
+            name = (handle.inner_text() or "").strip()
+        except Exception:
+            continue  # nó sumiu no meio da leitura (animação)
+        if DISMISS_RE.match(name):
+            return handle, name
+    return None, None
 
+
+def is_gone(handle) -> bool:
+    try:
+        return not handle.evaluate("el => el.isConnected")
+    except Exception:
+        return True  # nó já foi descartado
+
+
+def click_until_gone(page, handle, name: str) -> bool:
+    box = handle.bounding_box()  # None quando o nó não tem posição na tela
+    attempts = []
+    if box and box["width"] > 0 and box["height"] > 0:
+        x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+        # clique de mouse real na posição; quem recebe é o canvas (funciona nas dicas)
+        attempts.append((f"mouse at ({x:.0f}, {y:.0f})", lambda: page.mouse.click(x, y)))
+    # evento direto no nó, não depende de posição (funcionou no Fechar do modal)
+    attempts.append(("dispatch_event", lambda: handle.dispatch_event("click")))
+
+    for how, click in attempts:
+        click()
+        page.wait_for_timeout(2000)
+        gone = is_gone(handle)
+        print(f"  popup: {name!r} box={box} -> {how}: {'closed' if gone else 'still there'}")
+        if gone:
+            return True
+    return False
+
+
+def dismiss_pass(page) -> int:
     clicked = 0
     # fechar um popup pode revelar outro (modal -> dica -> dica), por isso o loop
     for _ in range(MAX_POPUPS):
-        # sem count() antes: o botão pode sumir entre a contagem e a leitura
-        # (animação de fechar), e aí o bounding_box ficava 30 s esperando
-        # seletor CSS + texto, e não get_by_role: o get_by_role ignora nós que
-        # ele acha "ocultos" e compara o nome acessível, e com isso não via o
-        # Dispensar do popup do Gemini (que aparece nos runners dos EUA)
-        button = page.locator("flt-semantics[role=button]").filter(has_text=DISMISS_RE).first
-        try:
-            box = button.bounding_box(timeout=3000)
-            name = button.inner_text(timeout=1000).strip()
-        except PlaywrightTimeoutError:
+        handle, name = find_dismiss_button(page)
+        if handle is None:
             return clicked  # nada (mais) pra fechar
-        if box is None:
-            return clicked
-        x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
-        print(f"  popup: clicking {name!r} at ({x:.0f}, {y:.0f})")
-        # clique de mouse real na posição do botão; quem recebe é o canvas
-        # (click()/dispatch_event não funcionam nas dicas)
-        page.mouse.click(x, y)
-        page.wait_for_timeout(2000)
+        if not click_until_gone(page, handle, name):
+            print(f"  popup: could not close {name!r}", file=sys.stderr)
+            return clicked  # não adianta insistir no mesmo botão
         clicked += 1
     print(f"  popup: still finding dismiss buttons after {MAX_POPUPS} clicks", file=sys.stderr)
     return clicked
@@ -168,7 +195,7 @@ def dismiss_popups(page) -> None:
     second = dismiss_pass(page)
 
     # se um popup novo não fechar, o nome dos botões dele aparece aqui no log
-    names = [n.strip()[:40] for n in page.locator("flt-semantics[role=button]").all_inner_texts() if n.strip()]
+    names = [n.strip()[:40] for n in page.locator(SEMANTIC_BUTTONS).all_inner_texts() if n.strip()]
     print(f"  popup: closed {first} + {second}; buttons on screen: {names}")
 
 
