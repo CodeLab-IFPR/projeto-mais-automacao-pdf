@@ -112,6 +112,7 @@ def is_due(now: datetime, folder: Path) -> bool:
 # botões que fecham popups/dicas do Earth (pt-BR e en)
 DISMISS_RE = re.compile(r"^(Fechar|Dispensar|Close|Dismiss)$")
 MAX_POPUPS = 8  # trava de segurança caso um popup não feche
+LATE_POPUP_WAIT_MS = 5000  # espera antes da segunda passada
 
 
 def enable_accessibility(page) -> None:
@@ -125,23 +126,43 @@ def enable_accessibility(page) -> None:
         print("  accessibility toggle not found; popups may stay open", file=sys.stderr)
 
 
-def dismiss_popups(page) -> None:
+def dismiss_pass(page) -> int:
     from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 
+    clicked = 0
     # fechar um popup pode revelar outro (modal -> dica -> dica), por isso o loop
     for _ in range(MAX_POPUPS):
         # sem count() antes: o botão pode sumir entre a contagem e a leitura
         # (animação de fechar), e aí o bounding_box ficava 30 s esperando
+        button = page.get_by_role("button", name=DISMISS_RE).first
         try:
-            box = page.get_by_role("button", name=DISMISS_RE).first.bounding_box(timeout=3000)
+            box = button.bounding_box(timeout=3000)
+            name = button.inner_text(timeout=1000).strip()
         except PlaywrightTimeoutError:
-            return  # nada (mais) pra fechar
+            return clicked  # nada (mais) pra fechar
         if box is None:
-            return
+            return clicked
+        x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+        print(f"  popup: clicking {name!r} at ({x:.0f}, {y:.0f})")
         # clique de mouse real na posição do botão; quem recebe é o canvas
         # (click()/dispatch_event não funcionam nas dicas)
-        page.mouse.click(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+        page.mouse.click(x, y)
         page.wait_for_timeout(2000)
+        clicked += 1
+    print(f"  popup: still finding dismiss buttons after {MAX_POPUPS} clicks", file=sys.stderr)
+    return clicked
+
+
+def dismiss_popups(page) -> None:
+    first = dismiss_pass(page)
+    # segunda passada: tem aviso que surge atrasado (ex.: o do Gemini, que só
+    # aparece pros runners nos EUA)
+    page.wait_for_timeout(LATE_POPUP_WAIT_MS)
+    second = dismiss_pass(page)
+
+    # se um popup novo não fechar, o nome dos botões dele aparece aqui no log
+    names = [n.strip()[:40] for n in page.locator("flt-semantics[role=button]").all_inner_texts() if n.strip()]
+    print(f"  popup: closed {first} + {second}; buttons on screen: {names}")
 
 
 def wait_until_loaded(page, url: str) -> bool:
