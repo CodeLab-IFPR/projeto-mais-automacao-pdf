@@ -116,7 +116,7 @@ def is_due(now: datetime, folder: Path) -> bool:
 # botões que fecham popups/dicas do Earth (pt-BR e en)
 DISMISS_RE = re.compile(r"^\s*(Fechar|Dispensar|Close|Dismiss)\s*$")
 MAX_POPUPS = 8  # trava de segurança caso um popup não feche
-LATE_POPUP_WAIT_MS = 5000  # espera antes da segunda passada
+POPUP_WATCH_SECONDS = 20  # tempo vigiando popups depois do carregamento (o do Gemini demora ~15 s)
 SEMANTIC_BUTTONS = "flt-semantics[role=button]"  # botões do Flutter com a acessibilidade ligada
 
 
@@ -172,31 +172,30 @@ def click_until_gone(page, handle, name: str) -> bool:
     return False
 
 
-def dismiss_pass(page) -> int:
-    clicked = 0
-    # fechar um popup pode revelar outro (modal -> dica -> dica), por isso o loop
-    for _ in range(MAX_POPUPS):
+def dismiss_popups(page) -> None:
+    # vigia em vez de passadas fixas: o popup do Gemini (só nos runners dos EUA)
+    # aparece uns 10-15 s depois do carregamento, depois das passadas antigas
+    closed = 0
+    deadline = time.monotonic() + POPUP_WATCH_SECONDS
+    while time.monotonic() < deadline and closed < MAX_POPUPS:
         handle, name = find_dismiss_button(page)
         if handle is None:
-            return clicked  # nada (mais) pra fechar
+            page.wait_for_timeout(1000)
+            continue
         if not click_until_gone(page, handle, name):
             print(f"  popup: could not close {name!r}", file=sys.stderr)
-            return clicked  # não adianta insistir no mesmo botão
-        clicked += 1
-    print(f"  popup: still finding dismiss buttons after {MAX_POPUPS} clicks", file=sys.stderr)
-    return clicked
-
-
-def dismiss_popups(page) -> None:
-    first = dismiss_pass(page)
-    # segunda passada: tem aviso que surge atrasado (ex.: o do Gemini, que só
-    # aparece pros runners nos EUA)
-    page.wait_for_timeout(LATE_POPUP_WAIT_MS)
-    second = dismiss_pass(page)
+            break  # não adianta insistir no mesmo botão
+        closed += 1
 
     # se um popup novo não fechar, o nome dos botões dele aparece aqui no log
     names = [n.strip()[:40] for n in page.locator(SEMANTIC_BUTTONS).all_inner_texts() if n.strip()]
-    print(f"  popup: closed {first} + {second}; buttons on screen: {names}")
+    print(f"  popup: closed {closed}; buttons on screen: {names}")
+    # flags de aviso já visto: a do Gemini, quando aparecer aqui, vai pro earth_state.json
+    flags = page.evaluate(
+        "() => Object.keys(localStorage).filter(k => k.startsWith('earth.promotions'))"
+        ".map(k => k + '=' + localStorage.getItem(k))"
+    )
+    print(f"  popup: localStorage flags: {flags}")
 
 
 class TileTracker:
