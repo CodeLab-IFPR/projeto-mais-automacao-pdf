@@ -17,24 +17,76 @@
           "value": "\"true\""
         },
         {
-          "name": "earth.DocumentListDensity",
-          "value": "\"default\""
-        },
-        {
           "name": "earth.ScreenCenteredDrawingToolsEnabled",
           "value": "\"false\""
-        },
-        {
-          "name": "earth.homescreen.ActiveProjectsList",
-          "value": "\"1\""
         },
         {
           "name": "earth.FlySpeed",
           "value": "\"1.0\""
         },
         {
+          "name": "earth.SignInWithAccount",
+          "value": "\"false\""
+        },
+        {
+          "name": "earth.TerrainExaggeration",
+          "value": "\"1.0\""
+        },
+        {
+          "name": "earth.promotions.earthLogo.numTimesSeen",
+          "value": "\"1\""
+        },
+        {
+          "name": "earth.debug.hatsTestingMode",
+          "value": "\"debug_hats_testing_mode_disabled\""
+        },
+        {
+          "name": "earth.datacatalog.HasSeenDataCatalog",
+          "value": "\"true\""
+        },
+        {
+          "name": "earth.apptheme.DarkMode",
+          "value": "\"system\""
+        },
+        {
+          "name": "earth.SlopeMeasurementUnit",
+          "value": "\"degrees_slope\""
+        },
+        {
+          "name": "earth.apptheme.HighContrast",
+          "value": "\"false\""
+        },
+        {
+          "name": "earth.UnitsOfMeasurement",
+          "value": "\"metric\""
+        },
+        {
+          "name": "earth.NewBadgeLayer.0:CAESJDM3NDQ4YzZjLWM4MDQtNDBmNy04NWM2LTk1OTM1OTYwZTQxOA.numTimesSeen",
+          "value": "\"1\""
+        },
+        {
+          "name": "earth.promotions.earthMatePromoCard2026Q2.isDismissed",
+          "value": "\"true\""
+        },
+        {
+          "name": "earth.LayerState",
+          "value": "\"{\\\"layer_style_category\\\":[[],[],[],[17,18,19,34,35,36,37,38,39,40,785,1059,5,6,61441]],\\\"layer_visibility\\\":{\\\"phototile\\\":false},\\\"style_index\\\":1}\""
+        },
+        {
+          "name": "earth.AllShortcutsUseModifierKeys",
+          "value": "\"false\""
+        },
+        {
           "name": "earth.promotions.hasDismissedWeatherExplorePromotionDialog",
           "value": "\"true\""
+        },
+        {
+          "name": "earth.weathermode.HasSeenWeatherMode",
+          "value": "\"true\""
+        },
+        {
+          "name": "earth.homescreen.ActiveProjectsList",
+          "value": "\"1\""
         },
         {
           "name": "earth.FlyEndViewAnimation",
@@ -49,19 +101,11 @@
           "value": "\"1\""
         },
         {
-          "name": "earth.SignInWithAccount",
-          "value": "\"false\""
-        },
-        {
-          "name": "earth.AnimationEnabled",
+          "name": "earth.promotions.earthLogo.isDismissed",
           "value": "\"true\""
         },
         {
-          "name": "earth.TerrainExaggeration",
-          "value": "\"1.0\""
-        },
-        {
-          "name": "earth.promotions.earthLogo.isDismissed",
+          "name": "earth.AnimationEnabled",
           "value": "\"true\""
         },
         {
@@ -69,7 +113,7 @@
           "value": "\"2\""
         },
         {
-          "name": "earth.promotions.earthLogo.numTimesSeen",
+          "name": "earth.NewBadgeLayer.0:CAESJDRlZmY1OGRiLThkMmQtNGQwYy05NzNmLTQ1NTAyMWY1NTI0MQ.numTimesSeen",
           "value": "\"1\""
         },
         {
@@ -77,28 +121,8 @@
           "value": "\"false\""
         },
         {
-          "name": "earth.debug.hatsTestingMode",
-          "value": "\"debug_hats_testing_mode_disabled\""
-        },
-        {
-          "name": "earth.apptheme.DarkMode",
-          "value": "\"system\""
-        },
-        {
-          "name": "earth.SlopeMeasurementUnit",
-          "value": "\"degrees_slope\""
-        },
-        {
           "name": "earth.LatLngFormatting",
           "value": "\"dms\""
-        },
-        {
-          "name": "earth.apptheme.HighContrast",
-          "value": "\"false\""
-        },
-        {
-          "name": "earth.UnitsOfMeasurement",
-          "value": "\"metric\""
         },
         {
           "name": "earth.BasemapStateV2",
@@ -109,16 +133,8 @@
           "value": "\"auto_unit\""
         },
         {
-          "name": "earth.promotions.earthMatePromoCard2026Q2.isDismissed",
-          "value": "\"true\""
-        },
-        {
-          "name": "earth.LayerState",
-          "value": "\"{\\\"layer_style_category\\\":[[],[],[],[17,18,19,34,35,36,37,38,39,40,785,1059,5,6,61441]],\\\"layer_visibility\\\":{\\\"phototile\\\":false},\\\"style_index\\\":1}\""
-        },
-        {
-          "name": "earth.AllShortcutsUseModifierKeys",
-          "value": "\"false\""
+          "name": "earth.DocumentListDensity",
+          "value": "\"default\""
         }
       ]
     }
